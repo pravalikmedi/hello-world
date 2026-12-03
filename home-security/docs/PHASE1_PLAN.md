@@ -7,7 +7,8 @@ Status: **scripts ready, discovery not yet run.** The scripts must run on the AI
 | # | Step | Command | What it finds |
 |---|------|---------|---------------|
 | 0 | Create your secrets file | `cp .env.example .env`, then edit it | Fill in what you know. Leave unknown IPs blank. |
-| 1 | PC hardware | Ubuntu: `bash scripts/discovery/pc_report.sh`<br>Windows: `powershell -ExecutionPolicy Bypass -File scripts\discovery\pc_report.ps1` | OS, CPU, RAM, GPU, VRAM, current VRAM users (LLMs), Docker, NVIDIA Container Toolkit, sleep settings |
+| 0b | Tools | `bash scripts/discovery/install_prereqs.sh` | Installs ffmpeg, nmap, git |
+| 1 | PC hardware | `bash scripts/discovery/pc_report.sh` | OS, CPU, RAM, GPU, VRAM, current VRAM users (LLMs), Docker, NVIDIA Container Toolkit, sleep settings |
 | 2 | Find devices | `bash scripts/discovery/network_scan.sh 192.168.x.0/24` | NAS IP (port 5000), NVR IP (port 554 / Lorex vendor) |
 | 3 | NAS inventory | `bash scripts/discovery/nas_report.sh` | DSM version, RAM, existing containers and ports, and whether 1883 and 8123 are free |
 | 4 | Camera streams | `bash scripts/discovery/rtsp_probe.sh` | Working main and sub RTSP URLs for every channel, with codec, resolution and fps |
@@ -42,14 +43,14 @@ Planned ports on the NAS: **1883** (MQTT, password required) and **8123** (HA). 
    I'll measure the real trigger latency in Phase 2 before you decide.
 2. **The SimpliSafe integration on a free plan may not work.** HA's docs say the free plan works. Some users report entities only appearing on a paid plan. Phase 2 tests this first, because the whole alarm depends on it.
 3. **DS218+ RAM.** It ships with 2 GB. HA (about 400–700 MB), Mosquitto (about 10 MB) and your existing containers may not fit. `nas_report.sh` shows free RAM. A RAM upgrade may be advisable.
-4. **Frigate on NVIDIA.** The plan is the `stable-tensorrt` image with the ONNX detector and a small YOLO model. That should stay well under 2 GB of VRAM, and I'll measure it with `nvidia-smi` in Phase 3. If the PC runs Windows, Frigate runs through Docker Desktop with WSL2, and the PC needs a UPS plus auto-login so it recovers after a power cut.
+4. **Frigate on NVIDIA.** The plan is the `stable-tensorrt` image with the ONNX detector and a small YOLO model. That should stay well under 2 GB of VRAM, and I'll measure it with `nvidia-smi` in Phase 3. The PC runs Ubuntu, so Frigate runs natively in Docker with the NVIDIA Container Toolkit.
 5. **Twilio SMS to US numbers needs A2P 10DLC registration** (a one-time form and a small fee) before texts are delivered. Voice calls don't need it. Start that registration early because approval takes days.
 6. **Noonlight.** Dispatch uses the HACS `noonlight` integration with a sandbox token from Noonlight's developer portal. Nothing points at production until you approve it in writing.
 7. **Single points of failure.** If HA or the NAS is down, Noonlight dispatch can't happen. The SimpliSafe siren still sounds on its own. Recommendation: put the NAS, the router/modem and the LTE router on a UPS. Phase 6 tests this.
 
 ## 4. Open questions (asked one at a time)
 
-1. Is the AI PC running Windows or Ubuntu? *(the pc_report script answers this)*
+1. ~~AI PC OS~~ → **Ubuntu** (answered)
 2. Tailscale or Nabu Casa for remote access?
 3. Lorex NVR model and camera count *(can be read from the NVR sticker or its web UI)*
 4. Router model, and which LTE dual-WAN device you plan to use
