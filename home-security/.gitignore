@@ -1,0 +1,23 @@
+# Secrets: never commit
+.env
+*.env
+!.env.example
+secrets.yaml
+!secrets.yaml.example
+*.pem
+*.key
+
+# Discovery output can contain IPs, MACs, serials, and RTSP URLs with passwords
+discovery-output/*
+!discovery-output/.gitkeep
+
+# Runtime data
+frigate/storage/
+ha/config/.storage/
+ha/config/home-assistant_v2.db*
+ha/config/*.log*
+mosquitto/data/
+mosquitto/log/
+mosquitto/config/passwd
+*.mp4
+*.jpg
